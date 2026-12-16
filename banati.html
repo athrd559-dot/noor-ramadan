@@ -250,6 +250,15 @@ button.moon,button.juz{font-family:inherit;color:inherit}
 .stars button{opacity:.65}
 .stars button.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+section{scroll-margin-top:10px}
+#noorToast{position:fixed;inset-inline:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:#5b2340;color:#fff;border:2px solid #e58bb1;border-radius:16px;padding:13px 18px;text-align:center;font-weight:800;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s}
+#noorToast.show{opacity:1;transform:none}
+
+.moon{position:relative}
+.moon.done{background:linear-gradient(160deg,#b51e63,#6d28d9)!important;border-color:#5b21b6!important;color:#fff!important;box-shadow:0 8px 18px rgba(109,40,217,.45)!important}
+.moon.done small{color:#fff!important}
+.moon.done::after{content:'✓';position:absolute;top:2px;inset-inline-end:6px;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 </style></head>
 <body>
 <header class="coverhead">
@@ -439,7 +448,7 @@ function progress(){const len=monthLen(),total=ajzaTotal();
 function setNav(id){$$("nav button").forEach(x=>{const on=x.dataset.s===id;
   x.classList.toggle("on",on);if(on)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
  $$("section").forEach(s=>s.classList.toggle("on",s.id===id))}
-$$("nav button").forEach(b=>b.onclick=()=>{setNav(b.dataset.s);window.scrollTo({top:0,behavior:SCROLL})});
+$$("nav button").forEach(b=>b.onclick=()=>{setNav(b.dataset.s);const sec=document.getElementById(b.dataset.s);if(sec)sec.scrollIntoView({behavior:SCROLL,block:"start"})});
 setNav("s-home");
 function goSection(id,scroll){setNav(id);
  if(scroll){const h=$$("#"+id+" h2").find(e=>e.textContent.includes(scroll));
@@ -615,7 +624,7 @@ $("#exportBtn").onclick=()=>{S.curDay=curDay;S.curWeek=curWeek;S.monthLen=monthL
  const payload={_noor:{app:"noor-ramadan",edition:EDITION,version:1},data:S};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download="noor-ramadan-"+EDITION+"-backup.json";a.click();
+ a.download="noor-ramadan-"+EDITION+"-backup.json";a.click();noorToast("تم تنزيل النسخة الاحتياطية بنجاح ✓");
  setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $("#importBtn").onclick=()=>$("#importFile").click();
 function validBackup(data){
@@ -646,7 +655,7 @@ $("#importFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)
   const msg=(legacy?"هذه نسخة قديمة بلا علامة إصدار. ":"")+
    "سيتم استبدال بياناتكِ الحالية بهذه النسخة (فيها "+arCount(daysN,"يوم واحد مسجل","يومان مسجلان","أيام مسجلة","يومًا مسجلًا","يوم مسجل")+"). متأكدة؟";
   if(!confirm(msg))return;
-  try{localStorage.setItem(KEY,JSON.stringify(data));location.reload()}
+  try{localStorage.setItem(KEY,JSON.stringify(data));try{sessionStorage.setItem("noorToastMsg","تم استرجاع النسخة الاحتياطية بنجاح ✓")}catch(e){}location.reload()}
   catch(err){alert("تعذّر حفظ النسخة على هذا الجهاز. لم يتم الاسترجاع.")}};
  r.readAsText(f)};
 $("#resetBtn").onclick=()=>{if(confirm("سيتم مسح كل بياناتكِ نهائيًا. متأكدة؟")){
@@ -736,6 +745,12 @@ ml.onchange=()=>{S.monthLen=+ml.value;curDay=Math.min(curDay,monthLen());
  khatmaCalc();save()};
 khatmaCalc();fitrCalc();progress();
 
+</script>
+
+<div id="noorToast" role="status" aria-live="polite"></div>
+<script>
+window.noorToast=function(msg){var t=document.getElementById('noorToast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(window.__noorToastT);window.__noorToastT=setTimeout(function(){t.classList.remove('show')},3600)};
+try{var __m=sessionStorage.getItem('noorToastMsg');if(__m){sessionStorage.removeItem('noorToastMsg');setTimeout(function(){window.noorToast(__m)},350)}}catch(e){}
 </script>
 </body>
 </html>
